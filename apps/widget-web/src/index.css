@@ -60,8 +60,6 @@
   --input: #d8d8d8;
   --ring: #f65151;
   --radius: 0.625rem;
-  --widget-surface-start: #fff2f2;
-  --widget-surface-end: #ffffff;
 }
 
 @layer base {
@@ -69,12 +67,16 @@
     @apply border-border outline-ring/50;
   }
 
+  /* amulai.in/chat runs at 90% (amul-ui config.json theme.fontSizes.base), so rem-based sizes
+     here render at the same pixel sizes as the main chat. */
   html {
     @apply font-sans;
+    font-size: 0.9rem;
   }
 
   body {
     @apply m-0 bg-background text-foreground;
+    font-size: 0.9rem;
   }
 
   button {
@@ -90,20 +92,112 @@
   min-height: 100svh;
 }
 
-.widget-surface {
-  background: linear-gradient(
-    180deg,
-    var(--widget-surface-start) 0%,
-    var(--widget-surface-end) 100%
-  );
+/* The classes below are copied from amul-ui's src/styles/global.css so the widget shares the main
+   chat's look. Keyframes live here rather than in a <style> tag: the embed CSP is style-src 'self'. */
+.layout-gradient {
+  background: linear-gradient(180deg, #fff2f2 0%, #ffffff 100%);
 }
 
-.widget-message[data-role="user"] {
-  @apply ml-auto bg-accent text-accent-foreground;
+.brand-gradient {
+  background: linear-gradient(90deg, #218fff 0%, #ff1150 100%);
 }
 
-.widget-message[data-role="assistant"] {
-  @apply mr-auto border bg-card text-card-foreground shadow-xs;
+.brand-gradient-soft {
+  background-color: #ffffff;
+  background-image: linear-gradient(90deg, rgb(33 143 255 / 0.25) 0%, rgb(255 17 80 / 0.25) 100%);
+}
+
+@keyframes smart-pulsate {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+}
+
+/* The header logo: a blurred brand-gradient halo pulses behind it. */
+.animate-smart-pulsate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.animate-smart-pulsate::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #ff1150 0%, #218fff 100%);
+  filter: blur(5px);
+  z-index: -1;
+  animation: smart-pulsate 1.5s ease-in-out infinite;
+  animation-delay: 120ms;
+}
+
+@keyframes earthquake {
+  0%,
+  50%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    transform: translate(-1px, -1px) rotate(-15deg);
+  }
+  20% {
+    transform: translate(1px, 1px) rotate(15deg);
+  }
+  30% {
+    transform: translate(-1px, -1px) rotate(-15deg);
+  }
+  40% {
+    transform: translate(1px, 1px) rotate(15deg);
+  }
+}
+
+/* The send arrow shakes once there is something to send. */
+.animate-earthquake {
+  animation: earthquake 1.3s ease-in-out infinite;
+}
+
+/* Stands in for amul-ui's Lottie dot loader: lottie-web is a large dependency for three dots. */
+@keyframes dot-wave {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.dot-loader > span {
+  animation: dot-wave 1.2s ease-in-out infinite;
+}
+
+.dot-loader > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dot-loader > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-smart-pulsate::before,
+  .animate-earthquake,
+  .dot-loader > span {
+    animation: none;
+  }
 }
 
 .scrollbar-none {
